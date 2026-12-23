@@ -377,16 +377,23 @@
 <script>
 (async () => {
   const slides = [...document.querySelectorAll("section[data-background-video]")], title = document.title;
+  const queue = [...slides];
   let done = 0;
-  for (const s of slides) {
-    try {
-      const r = await fetch(s.dataset.backgroundVideo);
-      if (!r.ok) throw r.status;
-      s.dataset.backgroundVideo = URL.createObjectURL(await r.blob());
-      done++;
-    } catch (e) { /* this clip loads when its slide is opened, as usual */ }
-    document.title = `Loading ${done} of ${slides.length}`;
-  }
+  const worker = async () => {
+    for (let s; (s = queue.shift());) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const r = await fetch(s.dataset.backgroundVideo);
+          if (!r.ok) throw r.status;
+          s.dataset.backgroundVideo = URL.createObjectURL(await r.blob());
+          done++;
+          break;
+        } catch (e) { await new Promise(r => setTimeout(r, 1500)); /* else it loads when its slide opens */ }
+      }
+      document.title = `Loading ${done} of ${slides.length}`;
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
   document.title = done === slides.length ? "Ready: " + title : title;
 })();
 </script>
