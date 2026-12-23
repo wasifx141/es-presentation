@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Application of Linear Algebra in Fine-Tuning of Models Using LoRA</title>
+<link href="presentation_assets/reveal.css" rel="stylesheet"/>
+<link href="presentation_assets/black.css" rel="stylesheet"/>
+<!-- Theme used for syntax highlighting of code -->
+<!-- <link rel="stylesheet" href="lib/css/zenburn.css"> -->
+<link href="presentation_assets/zenburn.css" rel="stylesheet"/>
+<!-- <link rel="stylesheet" href="index.css"> -->
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/01.mp4" data-background-video-muted="">
+<aside class="notes" data-markdown="">Good morning. I will show how linear algebra makes it cheap to fine-tune large AI models.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/02.mp4">
+<aside class="notes" data-markdown="">One question for the whole talk: how can we change a huge matrix by learning very few numbers?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/03.mp4">
+<aside class="notes" data-markdown="">We meet huge matrices inside a neural network. Each circle holds a number. The circles are arranged in layers.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/04.mp4">
+<aside class="notes" data-markdown="">Every connection has a strength, called a weight. Look at one layer of weights.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/05.mp4">
+<aside class="notes" data-markdown="">Take the smallest layer: two inputs, two outputs, four weights.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/06.mp4">
+<aside class="notes" data-markdown="">Each output is a weighted sum of the inputs. The numbers on the lines become the numbers in the equations.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/07.mp4">
+<aside class="notes" data-markdown="">This is a matrix times a vector. So one layer is one matrix. We call it W.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/08.mp4">
+<aside class="notes" data-markdown="">How big is this matrix in a real model? Ours has four numbers.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/09.mp4">
+<aside class="notes" data-markdown="">In a language model it can be 4096 by 4096. That is more than sixteen million numbers, in one matrix.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/10.mp4">
+<aside class="notes" data-markdown="">Now take a network that is already trained. The blue weights are good.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/11.mp4">
+<aside class="notes" data-markdown="">Fine-tuning teaches it something new. Normally, every single weight gets a small change. That is the yellow.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/12.mp4">
+<aside class="notes" data-markdown="">So the new matrix is W plus a change, Delta W. But Delta W is as big as W. We must learn sixteen million numbers again.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/13.mp4">
+<aside class="notes" data-markdown="">Can the change be a simple matrix? And what makes a matrix simple?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/14.mp4">
+<aside class="notes" data-markdown="">The answer is rank. Here is a cloud of points in 3D. This matrix keeps all three directions, so its rank is three.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/15.mp4">
+<aside class="notes" data-markdown="">This matrix presses the cloud flat, onto a plane. One direction is lost. The rank is two.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/16.mp4">
+<aside class="notes" data-markdown="">And this one presses everything onto a line. Only one direction is left. The rank is one.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/17.mp4">
+<aside class="notes" data-markdown="">So rank is the dimension of the output space.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/18.mp4">
+<aside class="notes" data-markdown="">The same in the plane, with numbers. The whole plane falls onto one line, through (1, 2). This is the column space. Its dimension is one, so the rank is one.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/19.mp4">
+<aside class="notes" data-markdown="">And the red line, through (1, 1)? It is crushed into the origin. This is the null space.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/20.mp4">
+<aside class="notes" data-markdown="">So how do we build a low-rank matrix on purpose?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/21.mp4">
+<aside class="notes" data-markdown="">Take one column and one row, and multiply them. Every cell is a number from the column times a number from the row. This is the outer product.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/22.mp4">
+<aside class="notes" data-markdown="">Every row is a multiple of the same orange row. So the rank is one.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/23.mp4">
+<aside class="notes" data-markdown="">Add a second column times row, and the rank becomes two. Each pair adds at most one to the rank.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/24.mp4">
+<aside class="notes" data-markdown="">Put the columns into B and the rows into A. The sum is exactly the product B times A.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/25.mp4">
+<aside class="notes" data-markdown="">Now back to fine-tuning. What if we force the change, Delta W, to have low rank?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/26.mp4">
+<aside class="notes" data-markdown="">Instead of sixteen million free numbers, we write Delta W as a tall thin B times a wide thin A.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/27.mp4">
+<aside class="notes" data-markdown="">B is 4096 by r, and A is r by 4096. The inner sizes match.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/28.mp4">
+<aside class="notes" data-markdown="">Each column of the product is a mix of the r columns of B. This is true for every column. So the rank is at most r.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/29.mp4">
+<aside class="notes" data-markdown="">Take r equal to eight, and count. From sixteen million, down to about sixty-five thousand. That is 256 times fewer.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/30.mp4">
+<aside class="notes" data-markdown="">That picture was not to scale. At true scale, B and A are only thin lines beside W.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/31.mp4">
+<aside class="notes" data-markdown="">This is LoRA, low-rank adaptation: the new W is the old W plus B times A.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/32.mp4">
+<aside class="notes" data-markdown="">Where do B and A sit inside the network?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/33.mp4">
+<aside class="notes" data-markdown="">Here is one trained layer: 36 blue weights, the matrix W.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/34.mp4">
+<aside class="notes" data-markdown="">First, we freeze W. We lock it. No blue weight will change, so the old knowledge stays safe.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/35.mp4">
+<aside class="notes" data-markdown="">Then we add a small new path beside it. The orange weights A bring all inputs into one middle neuron. The green weights B spread it out again.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/36.mp4">
+<aside class="notes" data-markdown="">A signal x goes through the frozen W, and also through A and then B. At the end the two results are added.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/37.mp4">
+<aside class="notes" data-markdown="">Everything in the new path must pass through this narrow middle. With r neurons there, the rank is at most r.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/38.mp4">
+<aside class="notes" data-markdown="">Now training. The error comes back from the right. W is locked, so blue never changes. Only the green and orange weights move. The line widths are just an illustration.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/39.mp4">
+<aside class="notes" data-markdown="">The same trick is repeated in many layers: a frozen network, with small trainable paths.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/40.mp4">
+<aside class="notes" data-markdown="">The whole picture. W is big and frozen. B and A are small and learned.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/41.mp4">
+<aside class="notes" data-markdown="">Alpha over r is just a number that scales the update.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/42.mp4">
+<aside class="notes" data-markdown="">The sum is the new W. After training we add the change into W once. So the final model is not bigger and not slower.</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/43.mp4">
+<aside class="notes" data-markdown="">So, how can we change a huge matrix by learning very few numbers?</aside>
+</section>
+<section data-background-color="#0e1116" data-background-size="contain" data-background-video="presentation_assets/44.mp4">
+<aside class="notes" data-markdown="">Make the change low rank. Thank you. I am happy to take your questions.</aside>
+</section>
+</div>
+</div>
+<script src="presentation_assets/reveal.js"></script>
+<script src="presentation_assets/notes.js"></script>
+<!-- To include plugins, see: https://revealjs.com/plugins/ -->
+<script src="presentation_assets/markdown.js"></script>
+<!-- <script src="index.js"></script> -->
+<script>
+      Reveal.initialize({
+        /// The list of RevealJS plugins.
+        plugins: [ RevealMarkdown, RevealNotes ],
+        // The "normal" size of the presentation, aspect ratio will
+        // be preserved when the presentation is scaled to fit different
+        // resolutions. Can be specified using percentage units.
+        width: '100%',
+        height: '100%',
+        // Factor of the display size that should remain empty around
+        // the content
+        margin: 0.0,
+        // Bounds for smallest/largest possible scale to apply to content
+        minScale: 0.2,
+        maxScale: 2.0,
+        // Display presentation control arrows
+        controls: false,
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+        // Display a presentation progress bar
+        progress: true,
+        // Display the page number of the current slide
+        // - true:    Show slide number
+        // - false:   Hide slide number
+        //
+        // Can optionally be set as a string that specifies the number formatting:
+        // - "h.v":   Horizontal . vertical slide number (default)
+        // - "h/v":   Horizontal / vertical slide number
+        // - "c":   Flattened slide number
+        // - "c/t":   Flattened slide number / total slides
+        //
+        // Alternatively, you can provide a function that returns the slide
+        // number for the current slide. The function should take in a slide
+        // object and return an array with one string [slideNumber] or
+        // three strings [n1,delimiter,n2]. See #formatSlideNumber().
+        slideNumber: false,
+        // Can be used to limit the contexts in which the slide number appears
+        // - "all":      Always show the slide number
+        // - "print":    Only when printing to PDF
+        // - "speaker":  Only in the speaker view
+        showSlideNumber: 'all',
+        // Use 1 based indexing for # links to match slide number (default is zero
+        // based)
+        hashOneBasedIndex: false,
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: false,
+        // Enable support for jump-to-slide navigation shortcuts
+        jumpToSlide: true,
+        // Push each slide change to the browser history.  Implies `hash: true`
+        history: false,
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+        // Optional function that blocks keyboard events when retuning false
+        //
+        // If you set this to 'focused', we will only capture keyboard events
+        // for embedded decks when they are in focus
+        keyboardCondition: null,
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+        // Enable the slide overview mode
+        overview: true,
+        // Vertical centering of slides
+        center: true,
+        // Enables touch navigation on devices with touch input
+        touch: true,
+        // Loop the presentation
+        loop: false,
+        // Change the presentation direction to be RTL
+        rtl: false,
+        // Changes the behavior of our navigation directions.
+        //
+        // "default"
+        // Left/right arrow keys step between horizontal slides, up/down
+        // arrow keys step between vertical slides. Space key steps through
+        // all slides (both horizontal and vertical).
+        //
+        // "linear"
+        // Removes the up/down arrows. Left/right arrows step through all
+        // slides (both horizontal and vertical).
+        //
+        // "grid"
+        // When this is enabled, stepping left/right from a vertical stack
+        // to an adjacent vertical stack will land you at the same vertical
+        // index.
+        //
+        // Consider a deck with six slides ordered in two vertical stacks:
+        // 1.1    2.1
+        // 1.2    2.2
+        // 1.3    2.3
+        //
+        // If you're on slide 1.3 and navigate right, you will normally move
+        // from 1.3 -> 2.1. If "grid" is used, the same navigation takes you
+        // from 1.3 -> 2.3.
+        navigationMode: 'default',
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+        // Turns fragments on and off globally
+        fragments: true,
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+        // Flags if we should show a help overlay when the question-mark
+        // key is pressed
+        help: true,
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+        // Global override for autolaying embedded media (video/audio/iframe)
+        // - null:   Media will only autoplay if data-autoplay is present
+        // - true:   All media will autoplay, regardless of individual setting
+        // - false:  No media will autoplay, regardless of individual setting
+        autoPlayMedia: null,
+        // Global override for preloading lazy-loaded iframes
+        // - null:   Iframes with data-src AND data-preload will be loaded when within
+        //           the viewDistance, iframes with only data-src will be loaded when visible
+        // - true:   All iframes with data-src will be loaded when within the viewDistance
+        // - false:  All iframes with data-src will be loaded only when visible
+        preloadIframes: null,
+        // Can be used to globally disable auto-animation
+        autoAnimate: true,
+        // Optionally provide a custom element matcher that will be
+        // used to dictate which elements we can animate between.
+        autoAnimateMatcher: null,
+        // Default settings for our auto-animate transitions, can be
+        // overridden per-slide or per-element via data arguments
+        autoAnimateEasing: 'ease',
+        autoAnimateDuration: 1.0,
+        autoAnimateUnmatched: true,
+        // CSS properties that can be auto-animated. Position & scale
+        // is matched separately so there's no need to include styles
+        // like top/right/bottom/left, width/height or margin.
+        autoAnimateStyles: ['opacity', 'color', 'background-color', 'padding', 'font-size', 'line-height', 'letter-spacing', 'border-width', 'border-color', 'border-radius', 'outline', 'outline-offset'],
+        // Controls automatic progression to the next slide
+        // - 0:      Auto-sliding only happens if the data-autoslide HTML attribute
+        //           is present on the current slide or fragment
+        // - 1+:     All slides will progress automatically at the given interval
+        // - false:  No auto-sliding, even if data-autoslide is present
+        autoSlide: 0,
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+        // Use this method for navigation when auto-sliding (defaults to navigateNext)
+        autoSlideMethod: null,
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+        // Opens links in an iframe preview overlay
+        // Add `data-preview-link` and `data-preview-link="false"` to customize each link
+        // individually
+        previewLinks: false,
+        // Exposes the reveal.js API through window.postMessage
+        postMessage: true,
+        // Dispatches all reveal.js events to the parent window through postMessage
+        postMessageEvents: false,
+        // Focuses body when page changes visibility to ensure keyboard shortcuts work
+        focusBodyOnPageVisibilityChange: true,
+        // Transition style
+        transition: 'none', // none/fade/slide/convex/concave/zoom
+        // Transition speed
+        transitionSpeed: 'default', // default/fast/slow
+        // Transition style for full page slide backgrounds
+        backgroundTransition: 'none', // none/fade/slide/convex/concave/zoom
+        // The maximum number of pages a single slide can expand onto when printing
+        // to PDF, unlimited by default
+        pdfMaxPagesPerSlide: Number.POSITIVE_INFINITY,
+        // Prints each fragment on a separate slide
+        pdfSeparateFragments: true,
+        // Offset used to reduce the height of content within exported PDF pages.
+        // This exists to account for environment differences based on how you
+        // print to PDF. CLI printing options, like phantomjs and wkpdf, can end
+        // on precisely the total height of the document whereas in-browser
+        // printing has to end one pixel before.
+        pdfPageHeightOffset: -1,
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+        // The display mode that will be used to show slides
+        display: 'block',
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000
+      });
+      // Override SPACE to play / pause the video
+      Reveal.addKeyBinding(
+        {
+          keyCode: 32,
+          key: 'SPACE',
+          description: 'Play / pause video'
+        },
+        () => {
+          var currentVideos = Reveal.getCurrentSlide().slideBackgroundContentElement.getElementsByTagName("video");
+          if (currentVideos.length > 0) {
+            if (currentVideos[0].paused == true) currentVideos[0].play();
+            else currentVideos[0].pause();
+          } else {
+            Reveal.next();
+          }
+        }
+      );
+    </script>
+<script>
+(async () => {
+  const slides = [...document.querySelectorAll("section[data-background-video]")], title = document.title;
+  let done = 0;
+  for (const s of slides) {
+    try {
+      const r = await fetch(s.dataset.backgroundVideo);
+      if (!r.ok) throw r.status;
+      s.dataset.backgroundVideo = URL.createObjectURL(await r.blob());
+      done++;
+    } catch (e) { /* this clip loads when its slide is opened, as usual */ }
+    document.title = `Loading ${done} of ${slides.length}`;
+  }
+  document.title = done === slides.length ? "Ready: " + title : title;
+})();
+</script>
+</body>
+</html>

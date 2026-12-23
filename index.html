@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ES Presentation: Wasif, Sami, Moiz</title>
+<meta name="description" content="Application of Linear Algebra in Fine-Tuning of Models Using LoRA">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230E1116'/><rect x='6' y='6' width='5' height='20' fill='%2383C167'/><rect x='14' y='6' width='12' height='5' fill='%23FF9F45'/></svg>">
+<style>
+  @font-face { font-family: "Fira Sans"; font-weight: 400; src: url(fonts/FiraSans-Regular.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Fira Sans"; font-weight: 500; src: url(fonts/FiraSans-Medium.woff2) format("woff2"); font-display: swap; }
+  :root { --bg: #0E1116; --ink: #ECECEC; --muted: #9AA3AE; --yellow: #FFD95A; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh; min-height: 100svh; background: var(--bg); color: var(--ink);
+    font: 400 1.125rem/1.5 "Fira Sans", system-ui, sans-serif;
+    display: grid; align-items: center; padding: clamp(1.5rem, 5vw, 5rem);
+  }
+  main {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(2rem, 5vw, 5rem); align-items: center; width: 100%; max-width: 90rem; margin: 0 auto;
+  }
+  h1 { font-size: clamp(2.75rem, 5.6vw, 5.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+  .names { margin-top: 1.25rem; font-size: clamp(1.375rem, 2.1vw, 2rem); }
+  .topic { margin-top: 1.25rem; max-width: 32ch; color: var(--muted); font-size: clamp(1.0625rem, 1.6vw, 1.75rem); text-wrap: balance; }
+  .open {
+    display: inline-block; margin-top: 2.5rem; padding: 1rem 1.75rem; border-radius: 0.5rem;
+    background: var(--yellow); color: var(--bg); font-size: clamp(1.125rem, 1.4vw, 1.375rem); font-weight: 500; text-decoration: none;
+    transition: background-color 0.15s;
+  }
+  .open:hover { background: #FFE68F; }
+  .open:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .keys { margin-top: 1.25rem; color: var(--muted); font-size: clamp(1rem, 1.2vw, 1.375rem); }
+  kbd { font: inherit; color: var(--ink); }
+  /* "lighten" hides the edge between the video's own dark background and the page */
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; mix-blend-mode: lighten; }
+  @media (max-width: 52rem) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .keys { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>ES Presentation</h1>
+    <p class="names">Wasif, Sami, Moiz</p>
+    <p class="topic">Application of Linear Algebra in Fine-Tuning of Models Using LoRA</p>
+    <a class="open" href="presentation.html">Open the presentation</a>
+    <p class="keys"><kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>F</kbd> full screen</p>
+  </div>
+  <video src="network.mp4" poster="network.jpg" autoplay muted loop playsinline aria-label="A neural network whose blue weights are locked while the small orange and green paths learn"></video>
+</main>
+<script>
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const v = document.querySelector("video"); v.autoplay = false; v.pause();
+  }
+</script>
+</body>
+</html>
