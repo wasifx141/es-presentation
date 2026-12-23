@@ -5,56 +5,161 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ES Presentation: Wasif, Sami, Moiz</title>
 <meta name="description" content="Application of Linear Algebra in Fine-Tuning of Models Using LoRA">
+<meta name="theme-color" content="#0E1116">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230E1116'/><rect x='6' y='6' width='5' height='20' fill='%2383C167'/><rect x='14' y='6' width='12' height='5' fill='%23FF9F45'/></svg>">
+<link rel="prefetch" href="presentation.html">
 <style>
   @font-face { font-family: "Fira Sans"; font-weight: 400; src: url(fonts/FiraSans-Regular.woff2) format("woff2"); font-display: swap; }
   @font-face { font-family: "Fira Sans"; font-weight: 500; src: url(fonts/FiraSans-Medium.woff2) format("woff2"); font-display: swap; }
-  :root { --bg: #0E1116; --ink: #ECECEC; --muted: #9AA3AE; --yellow: #FFD95A; }
+  :root { --bg: #0E1116; --ink: #ECECEC; --muted: #9AA3AF; --yellow: #FFD95A; --edge: clamp(1.25rem, 4.4vw, 5rem); }
   * { box-sizing: border-box; margin: 0; }
   body {
     min-height: 100vh; min-height: 100svh; background: var(--bg); color: var(--ink);
-    font: 400 1.125rem/1.5 "Fira Sans", system-ui, sans-serif;
-    display: grid; align-items: center; padding: clamp(1.5rem, 5vw, 5rem);
+    font: 400 1.125rem/1.35 "Fira Sans", system-ui, sans-serif;
+    display: grid; grid-template-rows: auto minmax(21rem, 1fr) auto; overflow-x: hidden;
   }
-  main {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    gap: clamp(2rem, 5vw, 5rem); align-items: center; width: 100%; max-width: 90rem; margin: 0 auto;
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
+    padding: clamp(1.5rem, 5vh, 4rem) var(--edge) 0;
   }
-  h1 { font-size: clamp(2.75rem, 5.6vw, 5.5rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
-  .names { margin-top: 1.25rem; font-size: clamp(1.375rem, 2.1vw, 2rem); }
-  .topic { margin-top: 1.25rem; max-width: 32ch; color: var(--muted); font-size: clamp(1.0625rem, 1.6vw, 1.75rem); text-wrap: balance; }
+  h1 { font-size: clamp(3rem, min(8.6vw, 17vh), 9.5rem); font-weight: 500; line-height: 0.95; letter-spacing: -0.03em; margin-left: -0.05em; }
+  .topic { margin-top: clamp(0.75rem, 2.2vh, 1.5rem); font-size: clamp(1.125rem, 1.85vw, 2rem); text-wrap: balance; }
+  .names { list-style: none; padding: 0; text-align: right; font-size: clamp(1.25rem, 1.85vw, 2rem); }
+  /* The page is the network: the canvas draws the lines, the button is the small neuron in the middle. */
+  .net { position: relative; display: grid; place-items: center; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .open {
-    display: inline-block; margin-top: 2.5rem; padding: 1rem 1.75rem; border-radius: 0.5rem;
-    background: var(--yellow); color: var(--bg); font-size: clamp(1.125rem, 1.4vw, 1.375rem); font-weight: 500; text-decoration: none;
-    transition: background-color 0.15s;
+    position: relative; display: inline-flex; align-items: center; gap: 0.7em;
+    padding: 0.95em 1.7em 0.95em 1.45em; border-radius: 99rem; white-space: nowrap;
+    background: var(--yellow); color: var(--bg); text-decoration: none;
+    font-size: clamp(1.1875rem, 1.75vw, 1.875rem); font-weight: 500; line-height: 1.1;
+    box-shadow: 0 0 0 0.45em var(--bg);
+    transition: background-color 0.2s, transform 0.2s;
   }
-  .open:hover { background: #FFE68F; }
-  .open:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
-  .keys { margin-top: 1.25rem; color: var(--muted); font-size: clamp(1rem, 1.2vw, 1.375rem); }
+  .open svg { width: 0.85em; height: 0.95em; flex: none; }
+  .open:hover { background: #FFE68F; transform: scale(1.03); }
+  .open:active { transform: scale(0.99); }
+  .open:focus-visible { outline: 3px solid var(--ink); outline-offset: 0.5em; }
+  footer { padding: 0 var(--edge) clamp(1.25rem, 3.6vh, 2.5rem); color: var(--muted); font-size: clamp(1rem, 1.2vw, 1.375rem); text-align: center; }
   kbd { font: inherit; color: var(--ink); }
-  /* "lighten" hides the edge between the video's own dark background and the page */
-  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; mix-blend-mode: lighten; }
-  @media (max-width: 52rem) {
-    main { grid-template-columns: minmax(0, 1fr); }
-    .keys { display: none; }
+  span + span { margin-left: 1.75em; }
+  @media (max-width: 45rem) {
+    header { display: block; }
+    .names { display: flex; gap: 1.1em; text-align: left; margin-top: 1rem; color: var(--muted); }
+    body { grid-template-rows: auto minmax(24rem, 1fr) auto; }
   }
+  @media (hover: none) and (max-width: 60rem) { footer span { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .open { transition: none; } .open:hover { transform: none; } }
 </style>
 </head>
 <body>
-<main>
+<header>
   <div>
     <h1>ES Presentation</h1>
-    <p class="names">Wasif, Sami, Moiz</p>
     <p class="topic">Application of Linear Algebra in Fine-Tuning of Models Using LoRA</p>
-    <a class="open" href="presentation.html">Open the presentation</a>
-    <p class="keys"><kbd>→</kbd> next, <kbd>←</kbd> back, <kbd>F</kbd> full screen</p>
   </div>
-  <video src="network.mp4" poster="network.jpg" autoplay muted loop playsinline aria-label="A neural network whose blue weights are locked while the small orange and green paths learn"></video>
+  <ul class="names"><li>Wasif</li><li>Sami</li><li>Moiz</li></ul>
+</header>
+<main class="net">
+  <canvas aria-hidden="true"></canvas>
+  <a class="open" href="presentation.html"><svg viewBox="0 0 17 19" aria-hidden="true"><path d="M1.5 1.6v15.8L15.5 9.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Open the presentation</a>
 </main>
+<footer><span><kbd>→</kbd> next</span><span><kbd>←</kbd> back</span><span><kbd>F</kbd> full screen</span></footer>
 <script>
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const v = document.querySelector("video"); v.autoplay = false; v.pause();
+(() => {
+  const BG = "#0E1116", INK = "#ECECEC", BLUE = "88,196,221", ORANGE = "#FF9F45", GREEN = "#83C167", N = 7;
+  // the letters A and B in the typeface of the slides
+  const GLYPH = { A: [new Path2D("M1.783313-1.145704C1.384807-.478207 .996264-.33873 .557908-.308842C.438356-.298879 .348692-.298879 .348692-.109589C.348692-.049813 .398506 0 .478207 0C.747198 0 1.05604-.029888 1.334994-.029888C1.663761-.029888 2.012453 0 2.331258 0C2.391034 0 2.520548 0 2.520548-.18929C2.520548-.298879 2.430884-.308842 2.361146-.308842C2.132005-.328767 1.892902-.408468 1.892902-.657534C1.892902-.777086 1.952677-.886675 2.032379-1.026152L2.789539-2.30137H5.290162C5.310087-2.092154 5.449564-.737235 5.449564-.637609C5.449564-.33873 4.931507-.308842 4.732254-.308842C4.592777-.308842 4.493151-.308842 4.493151-.109589C4.493151 0 4.612702 0 4.632628 0C5.041096 0 5.469489-.029888 5.877958-.029888C6.127024-.029888 6.75467 0 7.003736 0C7.063512 0 7.183064 0 7.183064-.199253C7.183064-.308842 7.083437-.308842 6.953923-.308842C6.336239-.308842 6.336239-.37858 6.306351-.667497L5.69863-6.894147C5.678705-7.0934 5.678705-7.13325 5.50934-7.13325C5.349938-7.13325 5.310087-7.063512 5.250311-6.963885L1.783313-1.145704ZM2.978829-2.610212L4.941469-5.897883L5.260274-2.610212H2.978829Z"), 7.4], B: [new Path2D("M1.594022-.777086C1.494396-.388543 1.474471-.308842 .687422-.308842C.518057-.308842 .418431-.308842 .418431-.109589C.418431 0 .508095 0 .687422 0H4.244085C5.818182 0 6.993773-1.175592 6.993773-2.15193C6.993773-2.86924 6.41594-3.447073 5.449564-3.556663C6.485679-3.745953 7.531756-4.483188 7.531756-5.429639C7.531756-6.166874 6.874222-6.804483 5.678705-6.804483H2.331258C2.141968-6.804483 2.042341-6.804483 2.042341-6.60523C2.042341-6.495641 2.132005-6.495641 2.321295-6.495641C2.34122-6.495641 2.530511-6.495641 2.699875-6.475716C2.879203-6.455791 2.968867-6.445828 2.968867-6.316314C2.968867-6.276463 2.958904-6.246575 2.929016-6.127024L1.594022-.777086ZM3.098381-3.646326L3.716065-6.117061C3.805729-6.465753 3.825654-6.495641 4.254047-6.495641H5.539228C6.41594-6.495641 6.625156-5.907846 6.625156-5.469489C6.625156-4.592777 5.768369-3.646326 4.552927-3.646326H3.098381ZM2.650062-.308842C2.510585-.308842 2.49066-.308842 2.430884-.318804C2.331258-.328767 2.30137-.33873 2.30137-.418431C2.30137-.448319 2.30137-.468244 2.351183-.647572L3.038605-3.427148H4.921544C5.877958-3.427148 6.067248-2.689913 6.067248-2.261519C6.067248-1.275218 5.180573-.308842 4.004981-.308842H2.650062Z"), 7.6] };
+  const net = document.querySelector(".net"), button = document.querySelector(".open");
+  const canvas = net.querySelector("canvas"), c = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let W, H, ins, outs, pin, pout, unit, tall;
+
+  // Trainable widths: each round of learning moves them to new values. The blue ones never change.
+  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  const width = (i, k) => 0.35 + 1.5 * rnd(i + 1, k + 1);
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+
+  function layout() {
+    const r = net.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tall = W < H;                                     // on an upright phone or tablet the network runs from top to bottom
+    unit = Math.max(9, Math.min(tall ? W / 34 : H / 29, 19));   // radius of a neuron
+    const edge = parseFloat(getComputedStyle(document.querySelector("header")).paddingLeft) + unit;
+    const across = (from, to) => Array.from({ length: N }, (_, i) => from + (to - from) * i / (N - 1));
+    const bw = button.offsetWidth / 2, cx = W / 2, cy = H / 2;
+    if (tall) {
+      const xs = across(edge, W - edge), top = unit * 3.2, bottom = H - unit * 3.2;
+      ins = xs.map(x => [x, top]); outs = xs.map(x => [x, bottom]);
+      pin = [cx, cy - button.offsetHeight / 2]; pout = [cx, cy + button.offsetHeight / 2];
+    } else {
+      const span = Math.min(H / 2 - unit * 3.7, W * 0.21), ys = across(cy - span, cy + span);
+      ins = ys.map(y => [edge, y]); outs = ys.map(y => [W - edge, y]);
+      pin = [cx - bw, cy]; pout = [cx + bw, cy];
+    }
   }
+
+  const line = (p, q, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke(); };
+  const dot = (p, r, color) => { c.fillStyle = color; c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); };
+
+  function letter(name, color, x, y) {
+    const s = unit * (tall ? 0.3 : 0.36), [path, w] = GLYPH[name];
+    c.save(); c.translate(x - w * s / 2, y + 3.4 * s); c.scale(s, s);
+    c.lineWidth = 2.2; c.strokeStyle = BG; c.lineJoin = "round"; c.stroke(path);
+    c.fillStyle = color; c.fill(path); c.restore();
+  }
+
+  function padlock(x, y) {
+    const s = unit * 1.25;
+    c.fillStyle = BG; c.beginPath(); c.roundRect(x - s * 1.05, y - s * 1.35, s * 2.1, s * 2.6, s * 0.4); c.fill();
+    c.strokeStyle = INK; c.lineWidth = s * 0.22; c.beginPath();
+    c.moveTo(x - s * 0.42, y); c.lineTo(x - s * 0.42, y - s * 0.5); c.arc(x, y - s * 0.5, s * 0.42, Math.PI, 0); c.lineTo(x + s * 0.42, y); c.stroke();
+    c.fillStyle = INK; c.beginPath(); c.roundRect(x - s * 0.72, y - s * 0.1, s * 1.44, s * 1.12, s * 0.2); c.fill();
+    dot([x, y + s * 0.44], s * 0.16, BG);
+  }
+
+  const ROUND = 5200;                                 // one round: signal forward, then the small lines learn
+  function draw(now) {
+    const k = Math.floor(now / ROUND), t = (now % ROUND) / ROUND;
+    const learn = ease((t - 0.62) / 0.3), size = i => (width(i, k) * (1 - learn) + width(i, k + 1) * learn) * unit * 0.3;
+    c.clearRect(0, 0, W, H);
+    for (const p of ins) for (const q of outs) line(p, q, `rgba(${BLUE},0.36)`, 1.5);
+    ins.forEach((p, i) => line(p, pin, ORANGE, size(i)));
+    outs.forEach((q, i) => line(pout, q, GREEN, size(i + N)));
+
+    if (!still.matches) {
+      const a = t / 0.26, b = (t - 0.28) / 0.26, all = t / 0.54, r = unit * 0.24;
+      if (all < 1) for (const p of ins) for (const q of outs) dot(mix(p, q, ease(all)), r * 0.55, `rgb(${BLUE})`);
+      if (a < 1) for (const p of ins) dot(mix(p, pin, ease(a)), r, INK);
+      if (b > 0 && b < 1) for (const q of outs) dot(mix(pout, q, ease(b)), r, INK);
+    }
+    const lit = still.matches ? 0 : Math.max(0, 1 - Math.abs(t - 0.58) / 0.09);
+    const neuron = (p, glow) => {
+      dot(p, unit, BG);
+      if (glow) { c.globalAlpha = glow * 0.75; dot(p, unit, INK); c.globalAlpha = 1; }
+      c.strokeStyle = INK; c.lineWidth = Math.max(1.8, unit * 0.13); c.beginPath(); c.arc(p[0], p[1], unit, 0, 7); c.stroke();
+    };
+    ins.forEach(p => neuron(p, 0)); outs.forEach(p => neuron(p, lit));
+
+    if (tall) {
+      letter("A", ORANGE, W - unit * 3.4, (ins[0][1] + pin[1]) / 2 + unit); letter("B", GREEN, W - unit * 3.4, (outs[0][1] + pout[1]) / 2 - unit);
+      padlock(unit * 3.2, H / 2 - button.offsetHeight / 2 - unit * 3.4);
+    } else {
+      const y = ins[0][1] - unit * 0.2;
+      letter("A", ORANGE, (ins[0][0] + pin[0]) / 2, y); letter("B", GREEN, (outs[0][0] + pout[0]) / 2, y); padlock(W / 2, y);
+    }
+  }
+
+  const loop = now => { draw(now); if (!still.matches) requestAnimationFrame(loop); };
+  const refresh = () => { layout(); if (still.matches) draw(0); };
+  new ResizeObserver(refresh).observe(net);
+  document.fonts.ready.then(refresh);
+  still.addEventListener("change", () => requestAnimationFrame(loop));
+  layout(); requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
